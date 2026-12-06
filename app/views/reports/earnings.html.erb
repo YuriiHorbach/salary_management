@@ -41,7 +41,7 @@
       <% if @result[:rows].any? %>
         <% @result[:rows].each do |row| %>
           <tr class="bg-white">
-            <td class="border border-gray-300 px-3 py-2 text-sm"><%= row[:id_code] %></td>
+            <td class="border border-gray-300 px-3 py-2 text-sm"><%= link_to row[:id_code], employee_path(row[:employee_id]), class: "text-blue-600 hover:text-blue-800 underline" %></td>
             <td class="border border-gray-300 px-3 py-2 text-sm font-medium"><%= row[:full_name] %></td>
             <td class="border border-gray-300 px-3 py-2 text-right text-sm font-semibold"><%= number_with_precision(row[:total_salary], precision: 2) %></td>
             <% columns.each do |column| %>

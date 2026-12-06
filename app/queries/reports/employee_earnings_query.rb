@@ -4,10 +4,11 @@ module Reports
   # Builds an employee earnings pivot for one month.
   #
   # Every employee gets exactly one row. The salary total across all
-  # departments/positions is shown in +total_salary+, while each distinct
-  # department (or position inside a department) becomes its own dynamic
-  # column. Salaries without a department are grouped under
-  # +UNASSIGNED_DEPARTMENT+ so the grand total always matches the salary rows.
+  # departments is shown in +total_salary+, while each distinct department
+  # becomes its own dynamic column. Several salaries/positions inside the same
+  # department are summed into a single department total. Salaries without a
+  # department are grouped under +UNASSIGNED_DEPARTMENT+ so the grand total
+  # always matches the salary rows.
   class EmployeeEarningsQuery
     include BenefitFiltering
 
@@ -35,8 +36,9 @@ module Reports
 
     private
 
-    # Salary amounts in cents grouped by employee identity, department and
-    # position name.
+    # Salary amounts in cents grouped by employee identity and department name.
+    # Positions are intentionally not part of the grouping so an employee with
+    # several positions in one department gets a single department total.
     #
     # @return [Hash{Array => Integer}]
     def grouped_sums
@@ -46,8 +48,7 @@ module Reports
                                'employees.last_name',
                                'employees.first_name',
                                'employees.patronic_name',
-                               'departments.name',
-                               'positions.position_name')
+                               'departments.name')
                         .sum('salaries.amount_cents')
     end
 
@@ -127,22 +128,21 @@ module Reports
       @params[key] || @params[key.to_s]
     end
 
-    # @return [Array<Hash>] one dynamic column per department/position pair
+    # @return [Array<Hash>] one dynamic column per department
     def build_columns
       grouped_sums.keys
                   .map { |group_key| column_key_for(group_key) }
                   .uniq
-                  .sort_by { |department_name, position_name| [department_name.downcase, position_name.downcase] }
+                  .sort_by { |(department_name)| department_name.downcase }
                   .map { |key| column_entry(key) }
     end
 
     def column_entry(key)
-      department_name, position_name = key
+      department_name = key.first
 
       {
         key: key,
         department_name: department_name,
-        position_name: position_name,
         label: column_label(key)
       }
     end
@@ -185,8 +185,9 @@ module Reports
       }
     end
 
+    # @return [Array<String>] department key, e.g. +['Ферма']+
     def column_key_for(group_key)
-      [normalize_department(group_key[5]), group_key[6].to_s]
+      [normalize_department(group_key[5])]
     end
 
     def column_label(key)

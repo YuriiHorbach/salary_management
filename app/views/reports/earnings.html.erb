@@ -32,9 +32,6 @@
         <% columns.each do |column| %>
           <th class="border border-gray-300 px-3 py-2 text-right text-sm whitespace-nowrap">
             <span class="block"><%= column[:department_name] %></span>
-            <% if column[:position_name].present? %>
-              <span class="block text-xs font-normal text-gray-600"><%= column[:position_name] %></span>
-            <% end %>
           </th>
         <% end %>
       </tr>

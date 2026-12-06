@@ -10,12 +10,8 @@ RSpec.describe Reports::EmployeeEarningsCsvExporter do
     {
       period: Date.new(2025, 5, 1),
       columns: [
-        { key: %w[Автопарк водій], department_name: 'Автопарк', position_name: 'водій',
-          label: 'Автопарк водій' },
-        { key: %w[Ферма доярка], department_name: 'Ферма', position_name: 'доярка',
-          label: 'Ферма доярка' },
-        { key: %w[Ферма механік], department_name: 'Ферма', position_name: 'механік',
-          label: 'Ферма механік' }
+        { key: ['Автопарк'], department_name: 'Автопарк', label: 'Автопарк' },
+        { key: ['Ферма'], department_name: 'Ферма', label: 'Ферма' }
       ],
       rows: [
         {
@@ -24,9 +20,8 @@ RSpec.describe Reports::EmployeeEarningsCsvExporter do
           full_name: 'Петренко Іван Іванович',
           total_salary: 1750.0,
           earnings: {
-            %w[Автопарк водій] => 250.0,
-            %w[Ферма доярка] => 1000.0,
-            %w[Ферма механік] => 500.0
+            ['Автопарк'] => 250.0,
+            ['Ферма'] => 1500.0
           }
         },
         {
@@ -49,7 +44,7 @@ RSpec.describe Reports::EmployeeEarningsCsvExporter do
     expect(described_class.new(result).call).to start_with(bom)
   end
 
-  it 'renders the fixed headers followed by the dynamic department-position columns' do
+  it 'renders the fixed headers followed by the dynamic department columns' do
     headers = parse(described_class.new(result).call).first
 
     expect(headers).to eq(
@@ -57,28 +52,27 @@ RSpec.describe Reports::EmployeeEarningsCsvExporter do
         I18n.t('reports.earnings.id_code'),
         I18n.t('reports.earnings.full_name'),
         I18n.t('reports.earnings.total_salary'),
-        'Автопарк водій',
-        'Ферма доярка',
-        'Ферма механік'
+        'Автопарк',
+        'Ферма'
       ]
     )
   end
 
-  it 'renders one row per employee with the total and per-column amounts' do
+  it 'renders one row per employee with the total and per-department amounts' do
     rows = parse(described_class.new(result).call)
 
     expect(rows[1]).to eq(
-      ['1234567890', 'Петренко Іван Іванович', '1750,00', '250,00', '1000,00', '500,00']
+      ['1234567890', 'Петренко Іван Іванович', '1750,00', '250,00', '1500,00']
     )
     expect(rows[2]).to eq(
-      ['0987654321', 'Іваненко Марія Петрівна', '0,00', '0,00', '0,00', '0,00']
+      ['0987654321', 'Іваненко Марія Петрівна', '0,00', '0,00', '0,00']
     )
   end
 
   it 'renders a totals row after the employee rows' do
     rows = parse(described_class.new(result).call)
 
-    expect(rows.last).to eq([I18n.t('reports.earnings.total'), '', '1750,00', '', '', ''])
+    expect(rows.last).to eq([I18n.t('reports.earnings.total'), '', '1750,00', '', ''])
   end
 
   it 'omits the totals row when there are no rows' do

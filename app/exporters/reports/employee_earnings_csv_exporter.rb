@@ -4,8 +4,9 @@ module Reports
   # Renders the result of Reports::EmployeeEarningsQuery#call as a CSV document.
   #
   # Each row is one employee. After the fixed +id_code+, +full_name+ and
-  # +total_salary+ columns, every dynamic department/position column follows in
-  # the order returned by the query.
+  # +total_salary+ columns, every dynamic department column follows in the
+  # order returned by the query. Several positions inside one department are
+  # already summed by the query into a single department value.
   class EmployeeEarningsCsvExporter
     include Reports::CsvFormatting
 

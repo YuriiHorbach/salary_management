@@ -1150,7 +1150,7 @@ RSpec.describe 'Reports', type: :request do
       expect(response).to have_http_status(:ok)
     end
 
-    it 'renders the fixed headers followed by dynamic department-position columns' do
+    it 'renders the fixed headers followed by dynamic department columns' do
       get earnings_reports_path(period: '2025-05')
 
       expect(earnings_headers).to eq(
@@ -1158,35 +1158,34 @@ RSpec.describe 'Reports', type: :request do
           I18n.t('reports.earnings.id_code'),
           I18n.t('reports.earnings.full_name'),
           I18n.t('reports.earnings.total_salary'),
-          'Автопарк водій',
-          'Ферма доярка',
-          'Ферма механік'
+          'Автопарк',
+          'Ферма'
         ]
       )
     end
 
-    it 'renders one row per employee with the total and per-column amounts' do
+    it 'renders one row per employee with the total and per-department amounts' do
       get earnings_reports_path(period: '2025-05')
 
       expect(earnings_row_cells('1234567890')).to eq(
-        ['1234567890', 'Петренко Іван Іванович', '1500,00', '0,00', '1000,00', '500,00']
+        ['1234567890', 'Петренко Іван Іванович', '1500,00', '0,00', '1500,00']
       )
       expect(earnings_row_cells('0987654321')).to eq(
-        ['0987654321', 'Іваненко Марія Петрівна', '250,00', '250,00', '0,00', '0,00']
+        ['0987654321', 'Іваненко Марія Петрівна', '250,00', '250,00', '0,00']
       )
     end
 
-    it 'stacks the department and position in the column header' do
+    it 'combines several positions of the same department into one column' do
       get earnings_reports_path(period: '2025-05')
 
-      header = Nokogiri::HTML(response.body)
-                       .css('table thead th')
-                       .find { |th| th.text.squish == 'Ферма доярка' }
-
-      expect(header.css('span').map { |span| span.text.strip }).to eq(%w[Ферма доярка])
+      expect(earnings_headers.count('Ферма')).to eq(1)
+      expect(earnings_headers).not_to include('Ферма доярка', 'Ферма механік')
+      expect(earnings_row_cells('1234567890')).to eq(
+        ['1234567890', 'Петренко Іван Іванович', '1500,00', '0,00', '1500,00']
+      )
     end
 
-    it 'adds a department-only column for salaries without a position' do
+    it 'adds a department column for salaries without a position' do
       employee = create(:employee, id_code: '1111111111', last_name: 'Без', first_name: 'Посади')
       create(:salary, employee: employee, department: farm, amount_cents: 40_000,
                       period: report_period, paid_on: report_period)
@@ -1255,8 +1254,7 @@ RSpec.describe 'Reports', type: :request do
             I18n.t('reports.earnings.id_code'),
             I18n.t('reports.earnings.full_name'),
             I18n.t('reports.earnings.total_salary'),
-            'Ферма доярка',
-            'Ферма механік'
+            'Ферма'
           ]
         )
       end
@@ -1365,7 +1363,7 @@ RSpec.describe 'Reports', type: :request do
         expect(response.headers['Content-Disposition']).to include('earnings-2025-05.csv')
       end
 
-      it 'renders the fixed headers followed by dynamic department-position columns' do
+      it 'renders the fixed headers followed by dynamic department columns' do
         get earnings_reports_path(format: :csv), params: { period: '2025-05' }
 
         expect(parsed_csv.first).to eq(
@@ -1373,27 +1371,26 @@ RSpec.describe 'Reports', type: :request do
             I18n.t('reports.earnings.id_code'),
             I18n.t('reports.earnings.full_name'),
             I18n.t('reports.earnings.total_salary'),
-            'Автопарк водій',
-            'Ферма доярка',
-            'Ферма механік'
+            'Автопарк',
+            'Ферма'
           ]
         )
       end
 
-      it 'renders one row per employee with the total and per-column amounts' do
+      it 'renders one row per employee with the total and per-department amounts' do
         get earnings_reports_path(format: :csv), params: { period: '2025-05' }
 
         expect(parsed_csv.find { |row| row.first == '1234567890' })
-          .to eq(['1234567890', 'Петренко Іван Іванович', '1500,00', '0,00', '1000,00', '500,00'])
+          .to eq(['1234567890', 'Петренко Іван Іванович', '1500,00', '0,00', '1500,00'])
         expect(parsed_csv.find { |row| row.first == '0987654321' })
-          .to eq(['0987654321', 'Іваненко Марія Петрівна', '250,00', '250,00', '0,00', '0,00'])
+          .to eq(['0987654321', 'Іваненко Марія Петрівна', '250,00', '250,00', '0,00'])
       end
 
       it 'renders a grand totals row' do
         get earnings_reports_path(format: :csv), params: { period: '2025-05' }
 
         expect(parsed_csv.last).to eq(
-          [I18n.t('reports.earnings.total'), '', '1750,00', '', '', '']
+          [I18n.t('reports.earnings.total'), '', '1750,00', '', '']
         )
       end
 
@@ -1405,8 +1402,7 @@ RSpec.describe 'Reports', type: :request do
             I18n.t('reports.earnings.id_code'),
             I18n.t('reports.earnings.full_name'),
             I18n.t('reports.earnings.total_salary'),
-            'Ферма доярка',
-            'Ферма механік'
+            'Ферма'
           ]
         )
         expect(parsed_csv.map(&:first)).to include('1234567890')

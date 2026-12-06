@@ -1150,6 +1150,15 @@ RSpec.describe 'Reports', type: :request do
       expect(response).to have_http_status(:ok)
     end
 
+    it 'links each employee ID code to their profile page' do
+      get earnings_reports_path(period: '2025-05')
+
+      link = Nokogiri::HTML(response.body).at_css("a[href='#{employee_path(petrenko)}']")
+
+      expect(link).to be_present
+      expect(link.text.strip).to eq(petrenko.id_code)
+    end
+
     it 'renders the fixed headers followed by dynamic department columns' do
       get earnings_reports_path(period: '2025-05')
 

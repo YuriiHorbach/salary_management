@@ -42,19 +42,18 @@ RSpec.describe Reports::EmployeeEarningsQuery do
         create_salary(employee: employee, department: autopark, position: driver, amount_cents: 25_000)
       end
 
-      it 'returns one row per employee with a dynamic column per department and position' do
+      it 'returns one row per employee with a dynamic column per department' do
         result = described_class.new(period: '2025-05').call
         row = result[:rows].first
 
         expect(result[:columns].map { |column| column[:label] }).to eq(
-          ['Автопарк водій', 'Ферма доярка', 'Ферма механік']
+          %w[Автопарк Ферма]
         )
         expect(row.values_at(:id_code, :full_name, :total_salary))
           .to eq(['1234567890', 'Петренко Іван Іванович', 1750.0])
         expect(row[:earnings]).to eq(
-          %w[Автопарк водій] => 250.0,
-          %w[Ферма доярка] => 1000.0,
-          %w[Ферма механік] => 500.0
+          ['Автопарк'] => 250.0,
+          ['Ферма'] => 1500.0
         )
       end
     end
@@ -81,8 +80,8 @@ RSpec.describe Reports::EmployeeEarningsQuery do
       column = result[:columns].first
       row = result[:rows].first
 
-      expect(column.values_at(:department_name, :position_name, :label)).to eq(['Ферма', '', 'Ферма'])
-      expect(row[:earnings][['Ферма', '']]).to eq(1000.0)
+      expect(column.values_at(:department_name, :label)).to eq(%w[Ферма Ферма])
+      expect(row[:earnings][['Ферма']]).to eq(1000.0)
       expect(row[:total_salary]).to eq(1000.0)
     end
 
@@ -121,9 +120,8 @@ RSpec.describe Reports::EmployeeEarningsQuery do
       column = result[:columns].first
       row = result[:rows].first
 
-      expect(column.values_at(:department_name, :position_name))
-        .to eq([described_class::UNASSIGNED_DEPARTMENT, ''])
-      expect(row[:earnings][[described_class::UNASSIGNED_DEPARTMENT, '']]).to eq(1000.0)
+      expect(column[:department_name]).to eq(described_class::UNASSIGNED_DEPARTMENT)
+      expect(row[:earnings][[described_class::UNASSIGNED_DEPARTMENT]]).to eq(1000.0)
     end
 
     it 'ignores an invalid period and falls back to the current month' do
@@ -151,8 +149,9 @@ RSpec.describe Reports::EmployeeEarningsQuery do
         result = described_class.new(period: '2025-05', department: farm.id).call
 
         expect(result[:columns].map { |column| column[:label] })
-          .to eq(['Ферма доярка', 'Ферма механік'])
+          .to eq(['Ферма'])
         expect(result[:rows].map { |row| row[:id_code] }).to eq(['1234567890'])
+        expect(result[:rows].first[:earnings][['Ферма']]).to eq(1500.0)
         expect(result[:rows].first[:total_salary]).to eq(1500.0)
         expect(result[:totals][:salary]).to eq(1500.0)
       end
@@ -160,7 +159,7 @@ RSpec.describe Reports::EmployeeEarningsQuery do
       it 'filters salaries and columns by position' do
         result = described_class.new(period: '2025-05', position: milkmaid.id).call
 
-        expect(result[:columns].map { |column| column[:label] }).to eq(['Ферма доярка'])
+        expect(result[:columns].map { |column| column[:label] }).to eq(['Ферма'])
         expect(result[:rows].first[:total_salary]).to eq(1000.0)
       end
 

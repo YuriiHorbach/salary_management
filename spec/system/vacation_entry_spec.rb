@@ -23,7 +23,10 @@ RSpec.describe 'Standalone vacation entry', :js, type: :system do
     else
       select employee.full_name_with_id_code, from: 'vacation_employee_id'
     end
-    fill_in 'vacation[period]', with: period
+    # Setting the native date input value directly avoids Selenium typing into
+    # its day/month/year segments and producing an unexpected date.
+    period_input = find('input[name="vacation[period]"]')
+    page.execute_script('arguments[0].value = arguments[1]', period_input, period)
     fill_in 'vacation[vacation_amount]', with: amount
     click_button I18n.t('common.save')
   end
@@ -43,7 +46,8 @@ RSpec.describe 'Standalone vacation entry', :js, type: :system do
 
     submit_vacation(petrenko, period: '2026-10-01', amount: '100.00')
 
-    expect(page).to have_current_path(employee_vacations_path(petrenko), wait: 10)
+    expect(page).to have_current_path(new_vacation_entry_path(month: '2026-10'), wait: 10)
+    expect(page).to have_css("#vacation_report_employee_#{petrenko.id}", wait: 10)
     expect(page).to have_text('100,00')
   end
 
@@ -93,5 +97,13 @@ RSpec.describe 'Standalone vacation entry', :js, type: :system do
 
     expect(page).to have_current_path(new_vacation_entry_path)
     expect(page).to have_text(I18n.t('vacation_entries.new.title'))
+  end
+
+  it 'returns from the employee vacations page to the standalone entry page' do
+    visit employee_vacations_path(petrenko)
+
+    click_link I18n.t('vacations.index.back_to_entry')
+
+    expect(page).to have_current_path(new_vacation_entry_path)
   end
 end

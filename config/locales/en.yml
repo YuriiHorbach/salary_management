@@ -480,6 +480,7 @@ en:
       title: Vacation pay for %{name}
       add: Add vacation
       back: Back to profile
+      back_to_entry: Back to vacation entry
       filters: Search filters
       start_date: Start date (from)
       end_date: End date (to)

@@ -16,7 +16,11 @@ class VacationEntriesController < ApplicationController
     @vacation = Vacation.new(vacation_params)
 
     if @vacation.save
-      redirect_to employee_vacations_path(@vacation.employee), notice: t('flash.vacation_entries.created')
+      # Stay on the entry page and point the embedded report at the created
+      # month, mirroring the standalone sick day entry flow so the new record
+      # is immediately visible in the list below the form.
+      redirect_to new_vacation_entry_path(month: @vacation.period.strftime('%Y-%m')),
+                  notice: t('flash.vacation_entries.created')
     else
       load_form_data(month: @vacation.period)
       render :new, status: :unprocessable_content

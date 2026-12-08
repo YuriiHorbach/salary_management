@@ -3,6 +3,9 @@
     <%= link_to t('vacations.index.add'), new_employee_vacation_path(@employee),
                 class: "btn btn-primary btn-xs rounded-md font-medium transition shadow-sm inline-block" %>
 
+    <%= link_to t('vacations.index.back_to_entry'), new_vacation_entry_path,
+                class: "text-gray-600 hover:text-gray-900 underline" %>
+
     <%= link_to t('vacations.index.back'), employee_path(@employee),
                 class: "text-gray-600 hover:text-gray-900 underline" %>
   <% end %>

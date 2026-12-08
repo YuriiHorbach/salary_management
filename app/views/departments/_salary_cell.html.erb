@@ -9,7 +9,7 @@
           <%= link_to format_money(amount_cents),
                       employee_salaries_path(employee, period: period.strftime('%Y-%m')),
                       data: { turbo_frame: '_top' },
-                      class: "text-blue-600 hover:underline font-mono text-xs whitespace-nowrap" %>
+                      class: "number-link font-mono text-sm whitespace-nowrap" %>
         <% else %>
           <% add_salary_params = { department_id: department.id,
                                    period: period.strftime('%Y-%m'),
@@ -30,7 +30,7 @@
         <%= link_to format_money(positionless_amount_cents),
                     employee_salaries_path(employee, period: period.strftime('%Y-%m')),
                     data: { turbo_frame: '_top' },
-                    class: "text-blue-600 hover:underline font-mono text-xs whitespace-nowrap" %>
+                    class: "number-link font-mono text-sm whitespace-nowrap" %>
       </div>
     <% elsif positions.empty? %>
       <% add_salary_params = { department_id: department.id, period: period.strftime('%Y-%m') } %>

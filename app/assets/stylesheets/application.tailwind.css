@@ -39,3 +39,10 @@ summary {
 
 .btn-yellow { @apply bg-amber-500; }
 .btn-yellow:hover { @apply bg-amber-600; }
+
+/* Links that wrap displayed numeric values (employee ID codes, salary
+   amounts). They stay black at rest instead of the default blue while
+   keeping the underline affordance and a subtle hover cue. */
+.number-link {
+  @apply text-black underline hover:text-gray-600;
+}

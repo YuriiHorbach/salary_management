@@ -41,18 +41,18 @@
         <% @period_income_rows.each do |row| %>
           <tr class="hover:bg-gray-50">
             <td class="border border-gray-300 px-2 py-2 whitespace-nowrap"><%= row.period.strftime('%m-%Y') %></td>
-            <td class="border border-gray-300 px-2 py-2 text-right font-mono"><%= format_money(row.salary&.gross_cents) %></td>
-            <td class="border border-gray-300 px-2 py-2 text-right font-mono"><%= format_money(row.salary&.income_tax_cents) %></td>
-            <td class="border border-gray-300 px-2 py-2 text-right font-mono"><%= format_money(row.salary&.military_tax_cents) %></td>
-            <td class="border border-gray-300 px-2 py-2 text-right font-mono"><%= format_money(row.vacation&.gross_cents) %></td>
-            <td class="border border-gray-300 px-2 py-2 text-right font-mono"><%= format_money(row.vacation&.income_tax_cents) %></td>
-            <td class="border border-gray-300 px-2 py-2 text-right font-mono"><%= format_money(row.vacation&.military_tax_cents) %></td>
-            <td class="border border-gray-300 px-2 py-2 text-right font-mono"><%= format_money(row.sick&.gross_cents) %></td>
-            <td class="border border-gray-300 px-2 py-2 text-right font-mono"><%= format_money(row.sick&.income_tax_cents) %></td>
-            <td class="border border-gray-300 px-2 py-2 text-right font-mono"><%= format_money(row.sick&.military_tax_cents) %></td>
-            <td class="border border-gray-300 px-2 py-2 text-right font-mono"><%= format_money(row.gross_total) %></td>
-            <td class="border border-gray-300 px-2 py-2 text-right font-mono"><%= format_money(row.income_tax_total) %></td>
-            <td class="border border-gray-300 px-2 py-2 text-right font-mono"><%= format_money(row.military_tax_total) %></td>
+            <td class="border border-gray-300 px-2 py-2 text-right font-mono text-base"><%= format_money(row.salary&.gross_cents) %></td>
+            <td class="border border-gray-300 px-2 py-2 text-right font-mono text-base"><%= format_money(row.salary&.income_tax_cents) %></td>
+            <td class="border border-gray-300 px-2 py-2 text-right font-mono text-base"><%= format_money(row.salary&.military_tax_cents) %></td>
+            <td class="border border-gray-300 px-2 py-2 text-right font-mono text-base"><%= format_money(row.vacation&.gross_cents) %></td>
+            <td class="border border-gray-300 px-2 py-2 text-right font-mono text-base"><%= format_money(row.vacation&.income_tax_cents) %></td>
+            <td class="border border-gray-300 px-2 py-2 text-right font-mono text-base"><%= format_money(row.vacation&.military_tax_cents) %></td>
+            <td class="border border-gray-300 px-2 py-2 text-right font-mono text-base"><%= format_money(row.sick&.gross_cents) %></td>
+            <td class="border border-gray-300 px-2 py-2 text-right font-mono text-base"><%= format_money(row.sick&.income_tax_cents) %></td>
+            <td class="border border-gray-300 px-2 py-2 text-right font-mono text-base"><%= format_money(row.sick&.military_tax_cents) %></td>
+            <td class="border border-gray-300 px-2 py-2 text-right font-mono text-base"><%= format_money(row.gross_total) %></td>
+            <td class="border border-gray-300 px-2 py-2 text-right font-mono text-base"><%= format_money(row.income_tax_total) %></td>
+            <td class="border border-gray-300 px-2 py-2 text-right font-mono text-base"><%= format_money(row.military_tax_total) %></td>
           </tr>
         <% end %>
       </tbody>

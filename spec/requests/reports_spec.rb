@@ -1150,13 +1150,25 @@ RSpec.describe 'Reports', type: :request do
       expect(response).to have_http_status(:ok)
     end
 
-    it 'links each employee ID code to their profile page' do
+    it 'links each employee ID code to their profile page as a black numeric link' do
       get earnings_reports_path(period: '2025-05')
 
       link = Nokogiri::HTML(response.body).at_css("a[href='#{employee_path(petrenko)}']")
 
       expect(link).to be_present
       expect(link.text.strip).to eq(petrenko.id_code)
+      expect(link['class'].split).to include('number-link')
+      expect(link['class'].split).not_to include('text-blue-600')
+    end
+
+    it 'renders numeric report cells one size larger than the surrounding text' do
+      get earnings_reports_path(period: '2025-05')
+
+      total_cell = Nokogiri::HTML(response.body)
+                           .css('table tbody tr td')
+                           .find { |cell| cell.text.strip == '1500,00' }
+
+      expect(total_cell['class'].split).to include('text-base')
     end
 
     it 'renders the fixed headers followed by dynamic department columns' do

@@ -1,7 +1,7 @@
 <%= turbo_frame_tag dom_id(employee) do %>
   <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 hover:bg-gray-50 items-center border-b border-gray-200">
 
-    <div class="px-2 py-2 md:border-r border-gray-200 text-sm truncate"><%= employee.id_code %></div>
+    <div class="px-2 py-2 md:border-r border-gray-200 text-base truncate"><%= employee.id_code %></div>
 
     <div class="px-2 py-5 md:border-r border-gray-200 text-sm leading-tight">
       <div class="font-bold text-gray-800"><%= employee.last_name %></div>

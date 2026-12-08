@@ -48,22 +48,22 @@
           <% employee = @employees_by_id[row.employee_id] %>
           <% next unless employee %>
           <tr id="vacation_report_employee_<%= employee.id %>">
-            <td class="whitespace-nowrap px-6 py-4 text-sm font-medium">
+            <td class="whitespace-nowrap px-6 py-4 text-base font-medium">
               <%= link_to employee.id_code, employee_path(employee),
-                  class: "text-indigo-600 hover:text-indigo-900",
+                  class: "number-link",
                   data: { turbo_frame: '_top' } %>
             </td>
             <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-700"><%= employee.full_name %></td>
-            <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium text-gray-900">
+            <td class="whitespace-nowrap px-6 py-4 text-right text-base font-medium text-gray-900">
               <%= format_money(row.vacation_cents) %>
             </td>
-            <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium text-gray-900">
+            <td class="whitespace-nowrap px-6 py-4 text-right text-base font-medium text-gray-900">
               <%= format_money(row.income_tax_cents) %>
             </td>
-            <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium text-gray-900">
+            <td class="whitespace-nowrap px-6 py-4 text-right text-base font-medium text-gray-900">
               <%= format_money(row.military_tax_cents) %>
             </td>
-            <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium text-gray-900">
+            <td class="whitespace-nowrap px-6 py-4 text-right text-base font-medium text-gray-900">
               <%= format_money(row.net_cents) %>
             </td>
             <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
@@ -85,10 +85,10 @@
         <td colspan="2" class="px-6 py-3 text-left text-sm text-gray-900">
           <%= t('vacation_reports.index.total_for', month: @month) %>
         </td>
-        <td class="px-6 py-3 text-right text-sm text-gray-900"><%= format_money(@total_vacation_cents) %></td>
-        <td class="px-6 py-3 text-right text-sm text-gray-900"><%= format_money(@total_income_tax_cents) %></td>
-        <td class="px-6 py-3 text-right text-sm text-gray-900"><%= format_money(@total_military_tax_cents) %></td>
-        <td class="px-6 py-3 text-right text-sm text-gray-900"><%= format_money(@total_net_cents) %></td>
+        <td class="px-6 py-3 text-right text-base text-gray-900"><%= format_money(@total_vacation_cents) %></td>
+        <td class="px-6 py-3 text-right text-base text-gray-900"><%= format_money(@total_income_tax_cents) %></td>
+        <td class="px-6 py-3 text-right text-base text-gray-900"><%= format_money(@total_military_tax_cents) %></td>
+        <td class="px-6 py-3 text-right text-base text-gray-900"><%= format_money(@total_net_cents) %></td>
         <td></td>
       </tr>
     </tfoot>

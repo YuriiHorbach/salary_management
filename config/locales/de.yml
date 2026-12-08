@@ -479,6 +479,7 @@ de:
       title: Urlaubsgeld für %{name}
       add: Urlaub hinzufügen
       back: Zurück zum Profil
+      back_to_entry: Zurück zur Urlaubserfassung
       filters: Suchfilter
       start_date: Startdatum (von)
       end_date: Enddatum (bis)

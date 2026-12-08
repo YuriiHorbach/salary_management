@@ -27,6 +27,16 @@ RSpec.describe 'Vacations', type: :request do
       expect(assigns(:pagy).last).to eq(2)
       expect(assigns(:vacations).size).to eq(VacationsController::VACATIONS_PER_PAGE)
     end
+
+    it 'links back to the standalone vacation entry page' do
+      get employee_vacations_path(employee)
+
+      header = Nokogiri::HTML(response.body).at_css('header[data-page-header]')
+      link = header.at_css("a[href='#{new_vacation_entry_path}']")
+
+      expect(link).to be_present
+      expect(link.text).to include(I18n.t('vacations.index.back_to_entry'))
+    end
   end
 
   describe 'GET /employees/:employee_id/vacations/new' do

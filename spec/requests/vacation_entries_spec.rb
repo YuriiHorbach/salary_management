@@ -146,7 +146,7 @@ RSpec.describe 'VacationEntries', type: :request do
   describe 'POST /vacation_entries' do
     let(:employee) { create(:employee) }
 
-    it 'creates a vacation for the selected employee and redirects to their vacations' do
+    it 'creates a vacation for the selected employee and redirects back to the entry page' do
       expect do
         post vacation_entries_path, params: {
           employee_search: employee.last_name,
@@ -159,8 +159,45 @@ RSpec.describe 'VacationEntries', type: :request do
       expect(vacation.period).to eq(Date.new(2026, 10, 1))
       expect(vacation.vacation_amount_cents).to eq(10_000)
       expect(vacation.income_tax_cents).to eq(TaxCalculator.call(amount_cents: 10_000, simple: true)[:income_tax_cents])
-      expect(response).to redirect_to(employee_vacations_path(employee))
+      expect(response).to redirect_to(new_vacation_entry_path(month: '2026-10'))
       expect(flash[:notice]).to eq(I18n.t('flash.vacation_entries.created'))
+    end
+
+    it 'points the embedded report at the created month after redirect' do
+      post vacation_entries_path, params: {
+        vacation: { employee_id: employee.id, period: '2026-10-01', vacation_amount: '100.00' }
+      }
+      follow_redirect!
+
+      frame = Nokogiri::HTML(response.body).at_css('turbo-frame#vacation_report')
+
+      expect(frame['src']).to include(vacation_reports_path(month: '2026-10'))
+    end
+
+    it 'points the embedded report at a non-working month after redirect' do
+      user.update!(current_working_month: Date.new(2025, 4, 1))
+
+      post vacation_entries_path, params: {
+        vacation: { employee_id: employee.id, period: '2026-03-01', vacation_amount: '100.00' }
+      }
+      follow_redirect!
+
+      frame = Nokogiri::HTML(response.body).at_css('turbo-frame#vacation_report')
+
+      expect(frame['src']).to include(vacation_reports_path(month: '2026-03'))
+    end
+
+    it 'shows the created vacation in the embedded report after redirect' do
+      post vacation_entries_path, params: {
+        vacation: { employee_id: employee.id, period: '2026-10-01', vacation_amount: '100.00' }
+      }
+      follow_redirect!
+
+      frame_src = Nokogiri::HTML(response.body).at_css('turbo-frame#vacation_report')['src']
+      get frame_src
+
+      expect(response.body).to include(employee.full_name)
+      expect(response.body).to include('100,00')
     end
 
     it 'renders the form with an error when no employee is selected' do

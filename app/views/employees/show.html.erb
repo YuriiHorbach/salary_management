@@ -1,7 +1,7 @@
 <%= turbo_frame_tag dom_id(@employee) do %>
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow-sm">
     <div class="font-semibold text-gray-500"><%= t('.id_code') %></div>
-    <div class="text-gray-900"><%= @employee.id_code %></div>
+    <div class="text-gray-900 text-lg"><%= @employee.id_code %></div>
 
     <div class="font-semibold text-gray-500"><%= t('.identifier') %></div>
     <div class="text-gray-900"><%= @employee.identifier || '—' %></div>
@@ -99,7 +99,7 @@
       <% @monthly_totals.each do |month, total| %>
         <tr class="border-b border-gray-100">
           <td class="px-2 py-1"><%= month %></td>
-          <td class="px-2 py-1"><%= number_to_currency(total) %></td>
+          <td class="px-2 py-1 text-base"><%= number_to_currency(total) %></td>
         </tr>
       <% end %>
     </tbody>
@@ -126,9 +126,9 @@
           <% @sick_days_summaries.each do |period, data| %>
             <tr class="border-b">
               <td class="px-4 py-2"><%= period&.strftime("%Y-%m") %></td>
-              <td class="px-4 py-2"><%= number_to_currency(data[:total]) %></td>
-              <td class="px-4 py-2 text-red-500"><%= number_to_currency(data[:pdfo]) %></td>
-              <td class="px-4 py-2 text-red-500"><%= number_to_currency(data[:military]) %></td>
+              <td class="px-4 py-2 text-base"><%= number_to_currency(data[:total]) %></td>
+              <td class="px-4 py-2 text-base text-red-500"><%= number_to_currency(data[:pdfo]) %></td>
+              <td class="px-4 py-2 text-base text-red-500"><%= number_to_currency(data[:military]) %></td>
             </tr>
           <% end %>
         <% else %>
@@ -160,9 +160,9 @@
           <% @vacations.each do |vacation| %>
             <tr class="border-b">
               <td class="px-4 py-2"><%= vacation.period&.strftime("%Y-%m-%d") %></td>
-              <td class="px-4 py-2"><%= number_to_currency(vacation.vacation_amount) %></td>
-              <td class="px-4 py-2 text-red-500"><%= number_to_currency(vacation.pdfo_amount) %></td>
-              <td class="px-4 py-2 text-red-500"><%= number_to_currency(vacation.military_amount) %></td>
+              <td class="px-4 py-2 text-base"><%= number_to_currency(vacation.vacation_amount) %></td>
+              <td class="px-4 py-2 text-base text-red-500"><%= number_to_currency(vacation.pdfo_amount) %></td>
+              <td class="px-4 py-2 text-base text-red-500"><%= number_to_currency(vacation.military_amount) %></td>
             </tr>
           <% end %>
         <% else %>

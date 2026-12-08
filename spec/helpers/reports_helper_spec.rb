@@ -5,21 +5,25 @@ require 'rails_helper'
 RSpec.describe ReportsHelper, type: :helper do
   describe '#detailed_report_cell_class' do
     it 'left-aligns text columns and emphasises full_name' do
-      expect(helper.detailed_report_cell_class(:id_code)).to eq('border border-gray-300 px-3 py-2 text-sm')
       expect(helper.detailed_report_cell_class(:full_name))
         .to eq('border border-gray-300 px-3 py-2 text-sm font-medium')
     end
 
-    it 'right-aligns numeric columns and bolds net_pay' do
+    it 'renders the numeric id_code one size larger' do
+      expect(helper.detailed_report_cell_class(:id_code))
+        .to eq('border border-gray-300 px-3 py-2 text-base')
+    end
+
+    it 'right-aligns numeric columns one size larger and bolds net_pay' do
       expect(helper.detailed_report_cell_class(:base_salary))
-        .to eq('border border-gray-300 px-3 py-2 text-right text-sm')
+        .to eq('border border-gray-300 px-3 py-2 text-right text-base')
       expect(helper.detailed_report_cell_class(:net_pay))
-        .to eq('border border-gray-300 px-3 py-2 text-right text-sm font-semibold')
+        .to eq('border border-gray-300 px-3 py-2 text-right text-base font-semibold')
     end
 
     it 'drops emphasis for the totals row' do
       expect(helper.detailed_report_cell_class(:net_pay, emphasize: false))
-        .to eq('border border-gray-300 px-3 py-2 text-right text-sm')
+        .to eq('border border-gray-300 px-3 py-2 text-right text-base')
     end
   end
 
@@ -36,6 +40,8 @@ RSpec.describe ReportsHelper, type: :helper do
       expect(link.text).to eq('1234567890')
       expect(link['href']).to eq(helper.employee_salaries_path(42))
       expect(link['data-turbo-frame']).to eq('_top')
+      expect(link['class'].split).to include('number-link')
+      expect(link['class'].split).not_to include('text-blue-600')
     end
   end
 end

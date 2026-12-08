@@ -2,9 +2,9 @@
   <div class="px-4 text-blue-800 text-sm">
     <%= t('sick_days.summary.total_for', period: l(period, format: :month_year)) %>
   </div>
-  <div class="px-4 text-right text-blue-800"><%= summary_amount_for(summaries, period, :pfu) %></div>
-  <div class="px-4 text-right text-blue-800"><%= summary_amount_for(summaries, period, :enterprise) %></div>
-  <div class="px-4 text-right text-blue-900 text-lg underline decoration-double">
+  <div class="px-4 text-right text-blue-800 text-lg"><%= summary_amount_for(summaries, period, :pfu) %></div>
+  <div class="px-4 text-right text-blue-800 text-lg"><%= summary_amount_for(summaries, period, :enterprise) %></div>
+  <div class="px-4 text-right text-blue-900 text-xl underline decoration-double">
     <%= summary_amount_for(summaries, period, :total) %>
   </div>
   <div class="hidden lg:block"></div>

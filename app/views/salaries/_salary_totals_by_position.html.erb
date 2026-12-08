@@ -22,7 +22,7 @@
               <td class="border border-gray-300 px-2 py-2">
                 <%= position_id ? (@summary_positions[position_id]&.position_name || '—') : t('salaries.totals.no_position') %>
               </td>
-              <td class="border border-gray-300 px-2 py-2 text-right font-mono">
+              <td class="border border-gray-300 px-2 py-2 text-right font-mono text-base">
                 <%= format_money(amount_cents) %>
               </td>
             </tr>

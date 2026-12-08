@@ -165,6 +165,24 @@ RSpec.describe 'Departments', type: :request do
         expect(response).to be_successful
       end
 
+      it 'renders employee id codes and salary amounts as black numeric links' do
+        create(:salary, employee: alpha, department: department, position: manager_position,
+                        amount_cents: 100_000, period: Date.current.beginning_of_month)
+
+        get department_path(department, period: Date.current.strftime('%Y-%m'))
+
+        links = Nokogiri::HTML(response.body).css('a')
+        id_link = links.find { |link| link.text.strip == alpha.id_code }
+        salary_link = links.find { |link| link.text.strip == '1000,00' }
+
+        [id_link, salary_link].each do |link|
+          expect(link).to be_present
+          classes = link['class'].to_s.split
+          expect(classes).to include('number-link')
+          expect(classes).not_to include('text-blue-600')
+        end
+      end
+
       it 'shows the number of employees in the department' do
         get department_path(department)
 

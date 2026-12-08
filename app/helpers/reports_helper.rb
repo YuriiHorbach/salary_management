@@ -40,7 +40,9 @@ module ReportsHelper
   def detailed_report_cell_class(key, emphasize: true)
     classes = %w[border border-gray-300 px-3 py-2]
     classes << 'text-right' unless detailed_report_text_column?(key)
-    classes << 'text-sm'
+    # Displayed numeric values (amounts, taxes and the employee ID code) are
+    # rendered one Tailwind step larger than regular text for readability.
+    classes << (numeric_display_column?(key) ? 'text-base' : 'text-sm')
     if emphasize
       classes << 'font-medium' if key == :full_name
       classes << 'font-semibold' if key == :net_pay
@@ -62,9 +64,12 @@ module ReportsHelper
   # The detailed table is wrapped in a Turbo Frame, so the link has to target the
   # top-level document. Without +turbo_frame: '_top'+ Turbo would try to render
   # the salary page inside the report frame.
+  #
+  # The link uses the shared +number-link+ component so numeric links stay
+  # black at rest (see application.tailwind.css).
   def detailed_report_id_code_link(row)
     link_to row[:id_code], employee_salaries_path(row[:employee_id]),
-            class: 'text-blue-600 hover:text-blue-800 underline',
+            class: 'number-link',
             data: { turbo_frame: '_top' }
   end
 
@@ -101,5 +106,11 @@ module ReportsHelper
 
   def detailed_report_text_column?(key)
     Reports::EmployeeDetailedQuery::TEXT_COLUMNS.include?(key)
+  end
+
+  # Numeric columns rendered one size larger. The ID code is stored as text but
+  # is a displayed numeric identifier, so it is included here.
+  def numeric_display_column?(key)
+    key == :id_code || !detailed_report_text_column?(key)
   end
 end
